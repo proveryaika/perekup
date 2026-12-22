@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ТрубаБай — Симулятор перекупа</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://telegram.org"></script>
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+  <div class="phone-shell">
+    <!-- Статус-бар телефона -->
+    <div class="status-bar">
+      <div class="sb-left">
+        <span id="sb-day">День 1</span>
+        <span class="sb-dot">•</span>
+        <span id="sb-energy">⚡ 100%</span>
+      </div>
+      <div class="sb-notch"></div>
+      <div class="sb-right">
+        <span id="sb-sync" title="Статус облака">☁️</span>
+        <span id="sb-balance">15 000 ₽</span>
+      </div>
+    </div>
+
+    <!-- Главный экран (Рабочий стол в стиле AvtoBuy) -->
+    <main id="screen-home" class="screen active">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Баланс перекупа</div>
+            <div class="hero-balance" id="home-balance">15 000 ₽</div>
+          </div>
+          <button class="sleep-btn" onclick="nextDay()">🌙 След. день</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-pill">⭐ Репа: <b id="home-rep">10</b></div>
+          <div class="stat-pill">🏆 Ур. <b id="home-level">1</b> (<span id="home-xp">0</span> XP)</div>
+          <div class="stat-pill">📱 В сумке: <b id="home-inv-count">0</b></div>
+        </div>
+      </div>
+
+      <div class="app-grid">
+        <button class="app-icon" onclick="openApp('market')">
+          <div class="icon-box bg-blue">📱</div>
+          <span>ТрубаВито</span>
+        </button>
+        <button class="app-icon" onclick="openApp('chats')">
+          <div class="icon-box bg-green">💬<span class="badge hidden" id="chat-badge">1</span></div>
+          <span>Чаты</span>
+        </button>
+        <button class="app-icon" onclick="openApp('inventory')">
+          <div class="icon-box bg-orange">🎒</div>
+          <span>Мои трубы</span>
+        </button>
+        <button class="app-icon" onclick="openApp('repair')">
+          <div class="icon-box bg-purple">🛠️</div>
+          <span>Сервис</span>
+        </button>
+        <button class="app-icon" onclick="openApp('perks')">
+          <div class="icon-box bg-red">🧠</div>
+          <span>Навыки</span>
+        </button>
+        <button class="app-icon" onclick="openApp('top')">
+          <div class="icon-box bg-gold">🏆</div>
+          <span>Топ барыг</span>
+        </button>
+      </div>
+
+      <div class="feed-box">
+        <div class="feed-title">Лента событий</div>
+        <div id="event-log" class="event-log"></div>
+      </div>
+    </main>
+
+    <!-- Приложение: ТрубаВито -->
+    <section id="screen-market" class="screen">
+      <div class="app-header">
+        <button class="back-btn" onclick="goHome()">← Назад</button>
+        <h2>ТрубаВито</h2>
+        <button class="refresh-btn" onclick="refreshMarket(true)">🔄 −10⚡</button>
+      </div>
+      <div id="market-list" class="scroll-area"></div>
+    </section>
+
+    <!-- Приложение: Чаты и Торг -->
+    <section id="screen-chats" class="screen">
+      <div class="app-header">
+        <button class="back-btn" onclick="goHome()">← Назад</button>
+        <h2>Переговоры</h2>
+        <span></span>
+      </div>
+      <div id="chat-view" class="scroll-area"></div>
+    </section>
+
+    <!-- Приложение: Осмотр при встрече -->
+    <section id="screen-inspect" class="screen">
+      <div class="app-header">
+        <button class="back-btn" onclick="goHome()">← Уйти</button>
+        <h2>Осмотр трубы</h2>
+        <span></span>
+      </div>
+      <div id="inspect-view" class="scroll-area"></div>
+    </section>
+
+    <!-- Приложение: Мои трубы -->
+    <section id="screen-inventory" class="screen">
+      <div class="app-header">
+        <button class="back-btn" onclick="goHome()">← Назад</button>
+        <h2>Мои трубы</h2>
+        <span></span>
+      </div>
+      <div id="inventory-list" class="scroll-area"></div>
+    </section>
+
+    <!-- Приложение: Мастерская -->
+    <section id="screen-repair" class="screen">
+      <div class="app-header">
+        <button class="back-btn" onclick="goHome()">← Назад</button>
+        <h2>Мастерская</h2>
+        <span></span>
+      </div>
+      <div id="repair-list" class="scroll-area"></div>
+    </section>
+
+    <!-- Приложение: Навыки -->
+    <section id="screen-perks" class="screen">
+      <div class="app-header">
+        <button class="back-btn" onclick="goHome()">← Назад</button>
+        <h2>Прокачка</h2>
+        <span></span>
+      </div>
+      <div id="perks-list" class="scroll-area"></div>
+    </section>
+
+    <!-- Приложение: Топ перекупов -->
+    <section id="screen-top" class="screen">
+      <div class="app-header">
+        <button class="back-btn" onclick="goHome()">← Назад</button>
+        <h2>Топ перекупов</h2>
+        <button class="refresh-btn" onclick="loadLeaderboard()">🔄</button>
+      </div>
+      <div class="name-box">
+        <input id="player-name-input" type="text" maxlength="18" placeholder="Твой ник в топе..." />
+        <button onclick="saveUsername()">Ок</button>
+      </div>
+      <div id="top-list" class="scroll-area"></div>
+    </section>
+
+    <!-- Нижняя полоска Home Bar -->
+    <div class="home-indicator" onclick="goHome()">
+      <div class="home-pill"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
